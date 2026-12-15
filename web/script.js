@@ -1,0 +1,19 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const metrics={
+ ram:{items:[['JDU',80,'~80 MB'],['Typical Electron app',350,'~350 MB'],['Browser tab',150,'~150 MB']],note:'Illustrative RAM estimates from the project README. Workload, OS, webview and browser configuration affect memory use.'},
+ size:{items:[['JDU (typical small installer)',8,'~8 MB'],['Typical Electron app',120,'~120 MB'],['Browser tab',null,'N/A']],note:'Package sizes are illustrative, not universal: the v0.1.5 Linux AppImage is 108.7 MB, while the MSI, DMG, DEB and RPM builds are 5–8 MB.'},
+ start:{items:[['JDU',2,'<2 sec'],['Typical Electron app',8,'5–8 sec'],['Browser tab',null,'Varies']],note:'JDU and Electron startup are estimates from the README; a browser tab is not directly comparable. These are not controlled measurements.'}
+};
+function renderMetric(key){const m=metrics[key],max=Math.max(...m.items.map(x=>x[1]||0));$('#bars').innerHTML=m.items.map(([name,value,label],i)=>'<div class="bar-row"><b>'+name+'</b><span>'+label+'</span><div class="bar-track"><i class="'+(i===0?'primary':'')+'" style="width:'+(value===null?0:value/max*100)+'%"></i></div></div>').join('');$('#chart-note').textContent=m.note;$$('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===key)));}
+$$('[data-metric]').forEach(b=>b.onclick=()=>renderMetric(b.dataset.metric));renderMetric('ram');
+const os={
+ windows:{title:'Windows',copy:'64-bit Windows installer. Microsoft Edge WebView2 is required for rendering.',files:[['.msi','5.9 MB · x64','JDU_-_Jira_Desktop_Unofficial_0.1.5_x64_en-US.msi']]},
+ mac:{title:'macOS',copy:'Universal disk image. Check your system requirements before installation.',files:[['.dmg','8.0 MB · Universal','JDU.-.Jira.Desktop.Unofficial_0.1.5_universal.dmg']]},
+ linux:{title:'Linux',copy:'Select a package that matches your distribution and architecture.',files:[['.deb','5.1 MB · amd64','JDU.-.Jira.Desktop.Unofficial_0.1.5_amd64.deb'],['.rpm','5.1 MB · x86_64','JDU.-.Jira.Desktop.Unofficial-0.1.5-1.x86_64.rpm'],['.AppImage','108.7 MB · amd64','JDU.-.Jira.Desktop.Unofficial_0.1.5_amd64.AppImage'],['.flatpak','3.8 MB','jira-desktop-unofficial.flatpak']]}
+};
+function renderOS(key){const p=os[key];$('#platform-title').textContent=p.title;$('#platform-copy').textContent=p.copy;$('#packages').innerHTML=p.files.map(([ext,size,file])=>'<a class="package-row" href="https://sourceforge.net/projects/jira-desktop-unofficial/files/v0.1.5/'+encodeURIComponent(file)+'/download"><code>'+ext+'</code><span>'+size+' · Download</span></a>').join('');$$('[data-os]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.os===key)));}
+$$('[data-os]').forEach(b=>b.onclick=()=>renderOS(b.dataset.os));renderOS('windows');
+$('#instance-demo').onsubmit=e=>{e.preventDefault();let v=$('#instance').value.trim();try{const url=new URL(v);if(!['http:','https:'].includes(url.protocol)||!url.hostname||url.username||url.password)throw Error();$('#url-result').textContent='Valid HTTP(S) URL format. No network request was sent.';}catch{$('#url-result').textContent='Enter an HTTP or HTTPS Jira URL, for example https://company.atlassian.net.';}};
+$('#copy').onclick=async()=>{const content=$('#commands').textContent;try{if(navigator.clipboard)await navigator.clipboard.writeText(content);else throw Error();$('#copy-result').textContent='Copied.';}catch{const r=document.createRange();r.selectNodeContents($('#commands'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('#copy-result').textContent=document.execCommand('copy')?'Copied.':'Commands selected. Copy them manually.';}};
+$('#nav-toggle').onclick=()=>{let open=$('#navlinks').classList.toggle('open');$('#nav-toggle').setAttribute('aria-expanded',String(open))};$$('#navlinks a').forEach(a=>a.onclick=()=>{$('#navlinks').classList.remove('open');$('#nav-toggle').setAttribute('aria-expanded','false')});
