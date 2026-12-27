@@ -101,7 +101,7 @@
         NSUInteger revision = ++_revision;
         [_web evaluateJavaScript:@"window.dispatchEvent(new Event('jdu-native-find')); window.getSelection().toString().trim()"
             completionHandler:^(id value, NSError *error) {
-                if (revision != self.revision || ![value isKindOfClass:NSString.class] ||
+                if (error || revision != self.revision || ![value isKindOfClass:NSString.class] ||
                     ![value length]) return;
                 self.field.stringValue = value;
                 [self.field selectText:nil];

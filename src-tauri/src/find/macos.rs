@@ -1,5 +1,7 @@
 use std::ffi::c_void;
 
+// The binary calls this bridge directly, independently of the package library.
+#[link(name = "jdu_find", kind = "static")]
 extern "C" {
     fn jdu_install_find(webview: *mut c_void);
 }
