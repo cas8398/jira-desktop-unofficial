@@ -4,11 +4,50 @@ All notable changes to this project will be documented in this file.
 
 ## [0.1.6] - 2026-12-27
 
-- **Find in Page** (Ctrl+F or Cmd+F) with native search and keyboard navigation (#7).
-- **Local wallpapers** — choose a JPG, PNG or WebP image and preview the overlay before applying it.
-- **Loading feedback** with a workspace opening screen, top progress bar, and retry option for slow loads.
+### ✨ New Features
 
-## [0.1.5] - 2026-xx-xx
+- **Find in Page**
+  Press `Ctrl+F` or `Cmd+F` to search Jira content using WebKitGTK, WKWebView, or WebView2. Add `Shift` to open the fallback search bar directly. ([#7](https://github.com/cas8398/jira-desktop-unofficial/issues/7))
+
+- **Local Wallpapers**
+  Select a JPG, PNG, or WebP file and preview the overlay opacity. JDU stores a copy in IndexedDB so the wallpaper remains available if the original file moves.
+
+### 🛠️ Improvements
+
+- **Loading Indicators**
+  A local splash screen appears while the workspace connects. A top progress bar tracks page transitions and in-app navigation. Slow loads show a status message after 3 seconds and a Retry button after 15 seconds.
+
+- **Platform Builds**
+  GitHub Actions selects the Tauri window and bundle configuration for each runner. Pushing a `v*` tag triggers macOS, Windows, Linux, and Flatpak builds.
+
+### 🐛 Bug Fixes
+
+- Prevented repeated clicks from opening duplicate workspace windows while JDU creates the first window.
+- Aligned `@tauri-apps/api` with the Rust `tauri` crate on version 2.13.0 to fix the build-time version check.
+
+---
+
+## [0.1.5] - 2026-08-03
+
+### ✨ New Features
+
+- **Automatic Update Checks**
+  JDU checks GitHub Releases for a newer version once a day and displays an update button when one is available.
+
+### 🛠️ Improvements
+
+- **Update Status Caching**
+  JDU caches the latest version in `localStorage` for 24 hours to reduce GitHub API requests. The status indicator shows whether a check is in progress, JDU is up to date, or a newer version is available.
+
+- **External Browser Integration**
+  The update button opens GitHub Releases in the system default browser.
+
+### 🐛 Bug Fixes
+
+- Fixed links in Jira’s **More reports** menu, including **Sprint Report**, failing to open in a new window. ([#5](https://github.com/cas8398/jira-desktop-unofficial/issues/5))
+- Fixed Jira links using `target="_blank"` and calls to `window.open()` being ignored. JDU now routes both through its window creation handler.
+
+---
 
 ## [0.1.4] - 2026-05-27
 
