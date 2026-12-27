@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod find;
 use tauri::{Manager, WebviewUrl, WebviewWindow};
 use uuid::Uuid;
 use std::thread;
@@ -390,9 +391,14 @@ async fn open_website_window(app: tauri::AppHandle, url: String) -> Result<(), S
         }
     };
 
-    let hostname = full_url
-        .replace("https://", "").replace("http://", "")
-        .split('/').next().unwrap_or(&full_url).to_string();
+    let parsed_url: tauri::Url = full_url.parse().map_err(|e| format!("Invalid URL: {}", e))?;
+    if !matches!(parsed_url.scheme(), "http" | "https") {
+        return Err("Expected an HTTP or HTTPS address".into());
+    }
+    let hostname = parsed_url.host_str().unwrap_or("Jira");
+    // The local document paints before the first network response. The fragment
+    // stays client-side and location.replace keeps it out of Back history.
+    let opening = format!("opening.html#{parsed_url}");
 
     let window_id = format!("website-window-{}", Uuid::new_v4());
 
@@ -402,21 +408,26 @@ async fn open_website_window(app: tauri::AppHandle, url: String) -> Result<(), S
         .filter(|(label, _)| label.starts_with("website-window-"))
         .collect();
     
-    if jira_windows.is_empty() {
-        if let Some(main_window) = app.get_webview_window("main") {
-            let _ = main_window.hide();
-        }
-    }
-
-    let parsed_url = full_url.parse().map_err(|e| format!("Invalid URL: {}", e))?;
-
-    let builder = tauri::WebviewWindowBuilder::new(&app, &window_id, WebviewUrl::External(parsed_url))
+    let builder = tauri::WebviewWindowBuilder::new(&app, &window_id, WebviewUrl::App(opening.into()))
         .title(&format!("🔄 Loading {}...", hostname))
         .inner_size(1200.0, 800.0)
         .resizable(true)
         .visible(true)
         .decorations(true)
+        .initialization_script(include_str!("loading.js"))
+        .initialization_script(find::FALLBACK)
+        .on_page_load(|window, payload| {
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+                let _ = window.eval(TITLE_SYNC_JS);
+                let _ = window.eval(NEW_WINDOW_HANDLER_JS);
+                let _ = window.eval(DRAG_DROP_FIX_JS);
+            }
+        })
         .disable_drag_drop_handler();
+
+    // WebView2 owns Ctrl+F and F3. Keep its native shortcuts enabled.
+    #[cfg(target_os = "windows")]
+    let builder = builder.browser_accelerator_keys(true);
 
     match builder.build() {
         Ok(new_window) => {
@@ -446,8 +457,16 @@ async fn open_website_window(app: tauri::AppHandle, url: String) -> Result<(), S
                 }
             });
 
-            // Inject scripts into the new window
-            inject_scripts(&new_window);
+            #[cfg(any(target_os = "linux", target_os = "macos"))]
+            if let Err(error) = find::install(&new_window) {
+                eprintln!("[JDU] Native find unavailable, using page fallback: {error}");
+            }
+
+            if jira_windows.is_empty() {
+                if let Some(main_window) = app.get_webview_window("main") {
+                    let _ = main_window.hide();
+                }
+            }
             
             Ok(())
         }

@@ -1,0 +1,21 @@
+name: Build Windows MSI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional release tag (defaults to v<app version>-test)'
+        required: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    uses: ./.github/workflows/package-desktop.yml
+    with:
+      runner: windows-latest
+      version: ${{ inputs.version || '' }}

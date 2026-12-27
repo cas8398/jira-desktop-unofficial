@@ -107,8 +107,9 @@
           </button>
         </div>
 
+        <div id="bgPreview" aria-hidden="true"></div>
         <div class="field-group">
-          <label for="bgSelect">Theme</label>
+          <label for="bgSelect">Wallpaper</label>
           <select id="bgSelect" class="select">
             <option value="default">Default</option>
             <option value="abstract">Abstract</option>
@@ -116,7 +117,15 @@
             <option value="pastel">Pastel Sky</option>
             <option value="nature">Nature Forest</option>
             <option value="blue">Blue House</option>
+            <option value="local" disabled>Local image</option>
           </select>
+          <input id="bgFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden />
+          <div class="wallpaper-actions">
+            <button id="chooseBg" class="btn-ghost">Choose image…</button>
+            <button id="removeBg" class="btn-ghost" hidden>Remove</button>
+          </div>
+          <span id="bgHint">JPG, PNG or WebP · Saved on this device</span>
+          <span id="bgError" role="alert"></span>
         </div>
 
         <div class="field-group">

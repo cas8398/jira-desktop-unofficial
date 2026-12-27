@@ -46,11 +46,12 @@ Fast. Secure. Memory-efficient. Open source.
 | Feature                        | Description                                                   |
 | ------------------------------ | ------------------------------------------------------------- |
 | 🖥️ **Dedicated Window**        | Jira in its own window, completely separate from your browser |
+| 🔎 **Find in Page** | Press Ctrl+F (Cmd+F on macOS). Add Shift to open the fallback search bar directly. |
 | ⚡ **Ultra-lightweight**       | ~80 MB RAM, ~8 MB download, starts in under 2 seconds         |
 | 🔒 **Privacy-focused**         | Zero tracking, zero telemetry, zero data collection           |
 | 🌐 **Universal compatibility** | Works with Jira Cloud, Server, and Data Center                |
 | 🧠 **Smart memory**            | Remembers your Jira URL and window preferences                |
-| 🎨 **Custom backgrounds**      | Choose from 5 beautiful Pexels images                         |
+| 🎨 **Custom backgrounds**      | Choose a preset or a local JPG, PNG or WebP wallpaper                         |
 | 🔄 **Dynamic titles**          | Window title updates based on the Jira page you're on         |
 | 📱 **Multi-platform**          | Windows, macOS, and Linux                                     |
 | 🏠 **Native feel**             | Integrates with your OS seamlessly                            |

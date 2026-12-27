@@ -1780,8 +1780,10 @@ dependencies = [
 
 [[package]]
 name = "jira-unofficial-desktop"
-version = "0.1.0"
+version = "0.1.6"
 dependencies = [
+ "cc",
+ "gtk",
  "once_cell",
  "serde",
  "serde_json",
@@ -1789,6 +1791,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-opener",
  "uuid",
+ "webkit2gtk",
  "windows-sys 0.60.2",
  "wry",
 ]

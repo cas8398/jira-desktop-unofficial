@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.6] - 2026-12-27
+
+- **Find in Page** (Ctrl+F or Cmd+F) with native search and keyboard navigation (#7).
+- **Local wallpapers** — choose a JPG, PNG or WebP image and preview the overlay before applying it.
+- **Loading feedback** with a workspace opening screen, top progress bar, and retry option for slow loads.
+
+## [0.1.5] - 2026-xx-xx
+
 ## [0.1.4] - 2026-05-27
 
 ### ✨ New Features

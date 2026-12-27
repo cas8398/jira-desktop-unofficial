@@ -1,0 +1,21 @@
+name: Build Linux DEB, RPM and AppImage
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional release tag (defaults to v<app version>-test)'
+        required: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    uses: ./.github/workflows/package-desktop.yml
+    with:
+      runner: ubuntu-24.04
+      version: ${{ inputs.version || '' }}

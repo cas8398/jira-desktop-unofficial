@@ -1,0 +1,64 @@
+name: Package Tauri desktop app
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      version:
+        type: string
+        default: ''
+
+jobs:
+  build-desktop:
+    runs-on: ${{ inputs.runner }}
+    permissions:
+      contents: write   # Required for creating releases
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'pnpm'
+          cache-dependency-path: '**/pnpm-lock.yaml'
+
+      - name: Select Tauri configuration for this runner
+        id: config
+        run: node .github/scripts/prepare-tauri.mjs
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri app
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version || steps.config.outputs.test_tag }}
+          releaseName: JDU ${{ github.ref_type == 'tag' && github.ref_name || inputs.version || steps.config.outputs.test_tag }}
+          releaseBody: 'See CHANGELOG.md for details.'
+          releaseDraft: true
+          args: ${{ runner.os == 'macOS' && '--target universal-apple-darwin' || '' }}

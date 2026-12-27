@@ -34,6 +34,9 @@ jobs:
           node-version: 20
           cache: 'pnpm'
 
+      - name: Select Tauri configuration for this runner
+        run: node .github/scripts/prepare-tauri.mjs
+
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
 
@@ -64,7 +67,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri app
-        run: pnpm tauri build
+        run: pnpm tauri build --no-bundle
 
       - name: Debug release output
         run: |

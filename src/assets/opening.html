@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <title>Opening Jira…</title>
+  <style>
+    body { margin: 0; display: grid; place-items: center; min-height: 100vh;
+      background: #f7f8fa; color: #172b4d; font: 14px system-ui, sans-serif; text-align: center }
+    @media (prefers-color-scheme: dark) { body { background: #161a1d; color: #dee4ea } }
+    .mark { width: 48px; height: 48px; margin: auto; border-radius: 14px;
+      display: grid; place-items: center; color: white; font-weight: 750;
+      letter-spacing: -.5px; background: linear-gradient(145deg,#388bff,#0052cc);
+      box-shadow: 0 6px 18px #0052cc33; animation: breathe 1.6s ease-in-out infinite alternate }
+    @keyframes breathe { to { opacity: .7; transform: scale(.94) } }
+    @media (prefers-reduced-motion: reduce) { .mark { animation: none } }
+    h1 { margin: 18px 0 5px; font-size: 20px; font-weight: 600 }
+    p { margin: 0; opacity: .75; overflow-wrap: anywhere; max-width: 80vw }
+  </style>
+</head>
+<body data-jdu-opening>
+  <main role="status">
+    <div class="mark" aria-hidden="true">JDU</div>
+    <h1>Opening Jira…</h1>
+    <p></p>
+  </main>
+  <script src="./opening.js"></script>
+</body>
+</html>

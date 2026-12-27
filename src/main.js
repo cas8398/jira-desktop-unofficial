@@ -1,4 +1,5 @@
 // main.js
+import { initBackground } from "./utils/background.js";
 import { openWebsiteInNewWindow } from "./utils/window_utils.js";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { getVersion } from "@tauri-apps/api/app";
@@ -19,15 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const githubLink = document.getElementById("github-link");
   const maintainerLink = document.getElementById("maintainer-link");
   const versionApp = document.getElementById("version-app");
-
-  const bgSettingsBtn = document.getElementById("bgSettingsBtn");
-  const bgModal = document.getElementById("bgModal");
-  const modalBackdrop = bgModal?.querySelector(".modal-backdrop");
-  const closeModal = bgModal?.querySelector(".close");
-  const bgSelect = document.getElementById("bgSelect");
-  const overlayOpacity = document.getElementById("overlayOpacity");
-  const opacityValue = document.getElementById("opacityValue");
-  const applyBgBtn = document.getElementById("applyBgBtn");
 
   // ── Version Check ──────────────────────────────────────
   const currentVersionEl = document.getElementById("currentVersion");
@@ -56,76 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     currentVersion = "0.1.3";
   }
 
-  // ── Background ────────────────────────────────────────
-  let currentBg = { preset: "default", opacity: 50 };
-
-  const bgPresets = {
-    default: "bg.jpg",
-    abstract: "pexels-codioful-6985268.jpg",
-    city: "pexels-mathew-liang-416678-3013999.jpg",
-    pastel: "pexels-darya-grey_owl-132130036-11478290.jpg",
-    nature: "pexels-kovalskiolga-13789391.jpg",
-    blue: "pexels-giancarlo-rojas-2002126-5660082.jpg",
-  };
-
-  function getImageUrl(relativePath) {
-    return `${relativePath}`;
-  }
-
-  function applyBackground(preset, opacity) {
-    const bgUrl = getImageUrl(bgPresets[preset] || bgPresets.default);
-
-    document.body.style.backgroundImage = `url('${bgUrl}')`;
-    const alpha = opacity / 100;
-    let dynamicStyle = document.getElementById("dynamic-bg-style");
-    if (!dynamicStyle) {
-      dynamicStyle = document.createElement("style");
-      dynamicStyle.id = "dynamic-bg-style";
-      document.head.appendChild(dynamicStyle);
-    }
-    dynamicStyle.textContent = `body::before { background-color: rgba(0,0,0,${alpha}); }`;
-    currentBg = { preset, opacity };
-    localStorage.setItem("bgSettings", JSON.stringify(currentBg));
-  }
-
-  function loadBgSettings() {
-    const saved = localStorage.getItem("bgSettings");
-    if (saved) {
-      currentBg = JSON.parse(saved);
-      if (bgSelect) bgSelect.value = currentBg.preset;
-      if (overlayOpacity) overlayOpacity.value = currentBg.opacity;
-      if (opacityValue) opacityValue.textContent = `${currentBg.opacity}%`;
-      applyBackground(currentBg.preset, currentBg.opacity);
-    } else {
-      applyBackground("default", 50);
-    }
-  }
-
-  function openBgModal() {
-    if (bgModal) bgModal.style.display = "flex";
-  }
-  function closeBgModal() {
-    if (bgModal) bgModal.style.display = "none";
-  }
-
-  function saveAndApplyBackground() {
-    const preset = bgSelect ? bgSelect.value : "default";
-    const opacity = overlayOpacity ? parseInt(overlayOpacity.value) : 50;
-    applyBackground(preset, opacity);
-    closeBgModal();
-  }
-
-  if (bgSettingsBtn) bgSettingsBtn.addEventListener("click", openBgModal);
-  if (closeModal) closeModal.addEventListener("click", closeBgModal);
-  if (modalBackdrop) modalBackdrop.addEventListener("click", closeBgModal);
-  if (applyBgBtn) applyBgBtn.addEventListener("click", saveAndApplyBackground);
-  if (overlayOpacity) {
-    overlayOpacity.addEventListener("input", () => {
-      if (opacityValue) opacityValue.textContent = `${overlayOpacity.value}%`;
-    });
-  }
-
-  loadBgSettings();
+  initBackground();
 
   // ── Views ─────────────────────────────────────────────
   function showAddForm() {
@@ -378,16 +301,29 @@ document.addEventListener("DOMContentLoaded", () => {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6l-1 14H6L5 6M9 6V4h6v2"/></svg>
         </button>`;
 
-      row.addEventListener("click", (e) => {
-        if (!e.target.closest(".delete-btn")) {
-          openWebsiteInNewWindow(instance.url);
+      async function openWorkspace() {
+        if (instancesList.getAttribute("aria-busy") === "true") return;
+        instancesList.setAttribute("aria-busy", "true");
+        const subtitle = row.querySelector(".instance-domain");
+        subtitle.textContent = "Opening Jira…";
+        row.classList.add("opening");
+        try {
+          await openWebsiteInNewWindow(instance.url);
+        } finally {
+          row.classList.remove("opening");
+          subtitle.textContent = domain;
+          instancesList.removeAttribute("aria-busy");
         }
+      }
+
+      row.addEventListener("click", (e) => {
+        if (!e.target.closest(".delete-btn")) openWorkspace();
       });
 
       row.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (e.target === row && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
-          openWebsiteInNewWindow(instance.url);
+          openWorkspace();
         }
       });
 
